@@ -359,8 +359,305 @@
             UNICORN: ['A unicorn is a make-believe animal with one horn in many stories. 🦄','In fairy tales, unicorns often look like horses. 🦄'],
             CONDOR: ['A condor has very wide wings for soaring high in the sky. 🦅','Condors are vultures and help clean up by eating dead animals. 🦅']
         };
+
+        const extraFacts = {
+  "CAT": [
+    "Cats often purr when they are relaxed.",
+    "Cats can see well in dim light.",
+    "A cat has soft pads under its paws.",
+    "Cats groom their fur with their tongues.",
+    "A young cat is called a kitten.",
+    "A cat's tail can help it balance.",
+    "Cats have pointed teeth for eating meat.",
+    "Cats often enjoy sleeping in warm, quiet places."
+  ],
+  "DOG": [
+    "A young dog is called a puppy.",
+    "Dogs use their noses to explore the world.",
+    "Dogs pant to help cool their bodies.",
+    "A dog can learn to sit when it hears a familiar command.",
+    "Dogs communicate through sounds and body movements.",
+    "Dogs come in many shapes, sizes and colours.",
+    "A dog's ears can help it notice quiet sounds.",
+    "Dogs need fresh water, food, exercise and care."
+  ],
+  "FISH": [
+    "Many fish have scales on their bodies.",
+    "Some fish live in rivers and lakes.",
+    "Other fish live in the sea.",
+    "A group of fish swimming together may form a school.",
+    "Many fish hatch from eggs.",
+    "Some fish eat tiny plants or animals in the water.",
+    "A seahorse is a kind of fish.",
+    "Some fish, such as a flatfish, have unusual flat bodies."
+  ],
+  "RABBIT": [
+    "A young rabbit is called a kit.",
+    "Rabbits eat plants, such as grass and leaves.",
+    "A rabbit has front teeth that keep growing.",
+    "Many rabbits rest in underground burrows.",
+    "Rabbits have a small, fluffy tail.",
+    "A rabbit can turn its ears towards a sound.",
+    "Rabbits are often active around dawn and dusk.",
+    "A rabbit's strong back feet help it move quickly."
+  ],
+  "BIRD": [
+    "Birds have beaks instead of teeth.",
+    "Many birds build nests for their eggs.",
+    "A bird's feathers help keep its body warm.",
+    "Many birds use songs or calls to communicate.",
+    "Some birds fly long distances when the seasons change.",
+    "Penguins are birds that swim rather than fly.",
+    "Ostriches are birds that cannot fly.",
+    "Birds come in many sizes, from tiny hummingbirds to tall ostriches."
+  ],
+  "TURTLE": [
+    "Turtles are reptiles.",
+    "Turtles breathe air with lungs.",
+    "Female turtles lay eggs on land.",
+    "A sea turtle has flippers for swimming.",
+    "Many turtles spend time in water and on land.",
+    "Different kinds of turtles eat different foods.",
+    "Turtles use the warmth of their surroundings to help warm their bodies.",
+    "Many turtles can live for a long time."
+  ],
+  "MOUSE": [
+    "A mouse is a small rodent.",
+    "Mice can hear very high sounds.",
+    "Most mice have long tails.",
+    "Mice use their small paws to hold food.",
+    "Many mice are active at night.",
+    "Mice often build nests in sheltered places.",
+    "A mouse can squeeze through small gaps.",
+    "House mice eat many kinds of food, including seeds and grains."
+  ],
+  "LION": [
+    "A young lion is called a cub.",
+    "Lions have a loud roar.",
+    "Most wild lions live in Africa; some live in India.",
+    "Lions often rest for many hours during the day.",
+    "Lionesses often care for cubs in their group.",
+    "Lions have padded paws that help them walk quietly.",
+    "A lion has a tuft of hair at the end of its tail.",
+    "Lions belong to the cat family."
+  ],
+  "TIGER": [
+    "Tigers belong to the cat family.",
+    "A young tiger is called a cub.",
+    "Wild tigers live in Asia.",
+    "Each tiger has a unique stripe pattern.",
+    "Tigers usually live alone when they are adults.",
+    "Tigers have soft pads under their paws.",
+    "A tiger's long tail helps it balance.",
+    "Tigers can roar."
+  ],
+  "MONKEY": [
+    "Monkeys are mammals.",
+    "Many monkeys have fingers that help them grab branches.",
+    "Some monkeys eat fruit and leaves.",
+    "Many monkeys live in social groups.",
+    "Some monkeys spend much of their time on the ground.",
+    "Monkeys use sounds and gestures to communicate.",
+    "Some monkeys groom one another's fur.",
+    "Baby monkeys often stay close to their mothers."
+  ],
+  "ZEBRA": [
+    "Zebras are related to horses.",
+    "Wild zebras live in Africa.",
+    "A young zebra is called a foal.",
+    "Zebras mainly eat grass.",
+    "Zebras have hooves on their feet.",
+    "Many zebras live in herds.",
+    "A zebra has a short, upright mane.",
+    "Zebras can run quickly on their long legs."
+  ],
+  "GIRAFFE": [
+    "A young giraffe is called a calf.",
+    "Giraffes live in Africa.",
+    "Giraffes have long tongues that help them pick leaves.",
+    "A giraffe has two small hair-covered horns on its head.",
+    "A giraffe has spots or patches on its coat.",
+    "Giraffes eat leaves from trees and shrubs.",
+    "A giraffe has seven neck bones, just like a person.",
+    "Giraffes can bend their long legs to reach water."
+  ],
+  "ELEPHANT": [
+    "Elephants are the largest living land animals.",
+    "A young elephant is called a calf.",
+    "Elephants eat plants, including grass and leaves.",
+    "Elephants have large, sensitive ears.",
+    "An elephant can suck water into its trunk and spray it into its mouth.",
+    "Elephants use low sounds to communicate.",
+    "Many elephant families stay together in groups.",
+    "An elephant's trunk is both its nose and its upper lip."
+  ],
+  "SNAKE": [
+    "Snakes are reptiles.",
+    "Snakes have scales covering their skin.",
+    "A snake sheds its outer skin as it grows.",
+    "Some snakes lay eggs.",
+    "Other snakes give birth to live young.",
+    "Snakes swallow their food without chewing it like we do.",
+    "Some snakes climb trees and others swim.",
+    "Snakes use warmth from their surroundings to help warm their bodies."
+  ],
+  "PANDA": [
+    "Giant pandas live in mountain forests in China.",
+    "A young giant panda is called a cub.",
+    "A newborn giant panda is very small compared with its mother.",
+    "Giant pandas have strong jaws for eating bamboo.",
+    "A giant panda has a special wrist bone that helps it hold bamboo.",
+    "Giant pandas belong to the bear family.",
+    "Giant pandas can climb trees.",
+    "Giant pandas spend much of their day eating."
+  ],
+  "BEAR": [
+    "A young bear is called a cub.",
+    "Bears are mammals with thick fur.",
+    "Many bears can stand on their back legs.",
+    "Some bears climb trees.",
+    "Polar bears live in Arctic regions.",
+    "Brown bears eat many kinds of food, including plants and berries.",
+    "Bears have strong claws.",
+    "Mother bears care for their cubs."
+  ],
+  "FOX": [
+    "A young fox can be called a cub or a kit.",
+    "Foxes belong to the dog family.",
+    "Many foxes have pointed ears.",
+    "Red foxes often have reddish fur and white on their chests.",
+    "Some foxes, such as Arctic foxes, have thick fur for cold weather.",
+    "Foxes often use dens to raise their young.",
+    "Foxes can move quietly on their paws.",
+    "Many foxes eat small animals, fruit and insects."
+  ],
+  "WOLF": [
+    "A young wolf is called a pup.",
+    "Wolves belong to the dog family.",
+    "Wolves have thick fur that helps keep them warm.",
+    "Wolves have a strong sense of smell.",
+    "A wolf's ears are usually upright and pointed.",
+    "Wolves use body language to communicate with their group.",
+    "Wolf parents and other pack members may help care for pups.",
+    "Wolves can travel long distances on foot."
+  ],
+  "DEER": [
+    "A young deer is often called a fawn.",
+    "Deer eat plants such as leaves, grass and twigs.",
+    "Deer have hooves instead of claws.",
+    "Many deer can hear quiet sounds with their large ears.",
+    "Some deer shed their antlers and grow new ones.",
+    "Many young deer have spots that help them hide.",
+    "Some deer live in forests and others live in open areas.",
+    "Reindeer are a kind of deer."
+  ],
+  "OWL": [
+    "Owls are birds with feathers and beaks.",
+    "Owls have large, forward-facing eyes.",
+    "An owl can turn its head very far, but not all the way around.",
+    "Many owls have soft feathers that help them fly quietly.",
+    "Owls use sharp claws to grip things.",
+    "Young owls are sometimes called owlets.",
+    "Many owls make calls, but not all of them hoot.",
+    "Owls can live in forests, grasslands and other habitats."
+  ],
+  "FROG": [
+    "Frogs are amphibians.",
+    "Many frogs lay eggs in water or moist places.",
+    "A tadpole changes into a frog as it grows.",
+    "Many frogs have smooth, moist skin.",
+    "Some frogs have sticky toe pads that help them climb.",
+    "Many frogs eat insects.",
+    "Many male frogs make calls to attract a mate.",
+    "Frogs can be found in many colours."
+  ],
+  "BEE": [
+    "Bees are insects with six legs.",
+    "Bees have two pairs of wings.",
+    "Many bees collect nectar from flowers.",
+    "Bees have antennae on their heads.",
+    "Honeybees can live together in a hive.",
+    "Honeybee workers help feed and care for young bees.",
+    "Many bee species live alone rather than in large colonies.",
+    "Bees help many plants produce fruits and seeds."
+  ],
+  "SQUIRREL": [
+    "Squirrels are rodents.",
+    "Many tree squirrels have long, bushy tails.",
+    "Ground squirrels often live in burrows.",
+    "Squirrels have front teeth that grow throughout their lives.",
+    "Many squirrels eat seeds, nuts and fruit.",
+    "Tree squirrels can climb using their sharp claws.",
+    "Many squirrels move quickly along branches.",
+    "Some flying squirrels glide through the air using a flap of skin."
+  ],
+  "BAT": [
+    "Bats are mammals, not birds.",
+    "Many bats rest upside down.",
+    "Some bats eat fruit or drink flower nectar.",
+    "Other bats eat insects.",
+    "Many bats sleep during the day and fly at night.",
+    "A bat's wings have a thin skin stretched over long fingers.",
+    "Baby bats drink milk from their mothers.",
+    "Many bats live in caves, trees or other sheltered places."
+  ],
+  "DUCK": [
+    "Ducks are birds.",
+    "A young duck is called a duckling.",
+    "Ducks have feathers that help protect them from water.",
+    "Many ducks eat water plants and small water animals.",
+    "Some ducks dive under water to find food.",
+    "Other ducks tip forwards to reach food near the surface.",
+    "Many ducks travel long distances in different seasons.",
+    "Ducks hatch from eggs."
+  ],
+  "PIG": [
+    "A young pig is called a piglet.",
+    "Pigs have hooves.",
+    "Pigs eat many kinds of food.",
+    "Pigs make sounds such as grunts and squeals.",
+    "A pig has a strong sense of smell.",
+    "Pigs are mammals and feed their young milk.",
+    "Pigs can learn simple tasks.",
+    "A pig may use straw and other materials to make a resting place."
+  ],
+  "DRAGON": [
+    "There are dragon stories in many cultures.",
+    "Some legends imagine dragons with long, scaly bodies.",
+    "In some tales, a dragon guards a treasure.",
+    "Other stories show dragons as kind helpers.",
+    "A dragon can be large or small in a fairy tale.",
+    "Artists often draw dragons with claws and long tails.",
+    "A Komodo dragon is a real lizard, not a legendary dragon.",
+    "A storybook dragon can do impossible things because it is imaginary."
+  ],
+  "UNICORN": [
+    "The name unicorn refers to one horn.",
+    "Some traditional pictures show a unicorn with a long tail.",
+    "In stories, a unicorn may live in a magical forest.",
+    "Some fairy tales imagine unicorns with special magical powers.",
+    "People have drawn unicorns in art for many centuries.",
+    "Storybook unicorns may have any colour the artist imagines.",
+    "A rhinoceros is a real animal with a horn, but it is not a unicorn.",
+    "Unicorns are imaginary, even when a story makes them seem real."
+  ],
+  "CONDOR": [
+    "There are two living kinds of condor: Andean and California condors.",
+    "Andean condors live in parts of South America.",
+    "California condors live in parts of western North America.",
+    "Condors use rising warm air to glide for a long time.",
+    "Condors have mostly featherless heads.",
+    "A condor has a large, strong beak.",
+    "Condors find food using their keen eyesight.",
+    "Condors hatch from eggs, and their parents help care for the chicks."
+  ]
+};
+        Object.entries(extraFacts).forEach(([name,items])=>facts[name].push(...items));
         const lastFact = {};
+        const factDecks = {};
         let lastStory = -1;
+        let storyDeck=[], storySet='';
+        const shuffleList=(items)=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
         // Local Chrome Prompt API, optional enhancement. Never sends pupil input or makes a cloud request.
         const nanoOptions = {expectedInputs:[{type:'text',languages:['en']}], expectedOutputs:[{type:'text',languages:['en']}]};
         let nanoState='checking', activeNano=null, modalGeneration=0;
@@ -440,7 +737,9 @@
             {place:'a meadow full of flowers',treasure:'a little picnic basket',problem:'The basket was empty.',action:'They shared their favourite snacks',end:'They had a happy picnic under the trees.'},
             {place:'an imaginary island',treasure:'a painted treasure map',problem:'One corner of the map was missing.',action:'They looked for the missing piece together',end:'They found a rainbow and a lovely place to rest.'},
             {place:'a small party',treasure:'a blue balloon',problem:'The balloon was tied in a big knot.',action:'They gently helped one another',end:'The balloon floated up and the party began.'},
-            {place:'a peaceful park',treasure:'a little red kite',problem:'The wind was too weak to fly it.',action:'They waited and played a game together',end:'A gentle wind came and the kite flew high.'}
+            {place:'a peaceful park',treasure:'a little red kite',problem:'The wind was too weak to fly it.',action:'They waited and played a game together',end:'A gentle wind came and the kite flew high.'},
+            {place:'a quiet beach',treasure:'a pretty shell',problem:'The shell was far from the sea.',action:'They carried it gently back to the sand',end:'A small wave came and made the shell shine.'},
+            {place:'a little library',treasure:'a book with empty pages',problem:'There was no story in the book.',action:'They drew pictures and made up a tale together',end:'The book was full of wonderful pictures, and everyone clapped.'}
         ];
         function spellList(names) {
             const words = names.map(name => (name !== 'UNICORN' && /^[AEIOU]/.test(name) ? 'an ' : 'a ') + name.toLowerCase());
@@ -478,20 +777,20 @@
         function getFunFact(name) {
             const options=facts[name];
             if(!options)return;
-            let index=lastFact[name]===undefined ? Math.floor(Math.random()*options.length) : (lastFact[name]+1)%options.length;
-            lastFact[name]=index;
+            if(!factDecks[name]||!factDecks[name].length){factDecks[name]=shuffleList(options.map((_,i)=>i));if(factDecks[name][0]===lastFact[name])factDecks[name].push(factDecks[name].shift());}
+            let index=factDecks[name].shift();lastFact[name]=index;
             showModal('✨ Fun Fact: '+name,
-              '<p class="text-lg text-gray-800 text-center">'+options[index]+'</p><div class="mt-4 text-center"><button onclick="getFunFact(\''+name+'\')" class="px-6 py-2 bg-purple-100 text-purple-700 font-bold rounded-lg">Another fact</button></div>');
+              '<p class="text-sm text-purple-700 text-center">Fact '+(options.length-factDecks[name].length)+' of '+options.length+'</p><p class="text-lg text-gray-800 text-center">'+options[index]+'</p><div class="mt-4 text-center"><button onclick="getFunFact(\''+name+'\')" class="px-6 py-2 bg-purple-100 text-purple-700 font-bold rounded-lg">Another fact</button></div>');
         }
         function generateStory() {
             const names=Array.from(document.querySelectorAll('.success-input')).map(input=>input.getAttribute('data-answer')).filter(name=>facts[name]);
             if(!names.length){
                 showModal('✨ Magic Story','<p class="text-center text-gray-700">Spell an animal correctly first to make a story!</p>');return;
             }
-            const choices=storyThemes.map((_,i)=>i).filter(i=>i!==lastStory);
-            lastStory=choices[Math.floor(Math.random()*choices.length)];
+            const set=names.join('|');if(storySet!==set||!storyDeck.length){storySet=set;storyDeck=shuffleList(storyThemes.map((_,i)=>i));if(storyDeck[0]===lastStory)storyDeck.push(storyDeck.shift());}
+            lastStory=storyDeck.shift();
             const paragraphs=storyFor(names,lastStory);
-            showModal('✨ Magic Story','<div id="story-content" class="text-gray-800 space-y-4">'+paragraphs.map(p=>'<p>'+p+'</p>').join('')+'</div><p id="story-mode" class="text-sm text-gray-600 mt-4" role="status">Offline story · ready</p><div class="mt-4 text-center"><button onclick="generateStory()" class="px-6 py-2 bg-purple-100 text-purple-700 font-bold rounded-lg">Another story</button></div>');
+            showModal('✨ Magic Story','<div id="story-content" class="text-gray-800 space-y-4">'+paragraphs.map(p=>'<p>'+p+'</p>').join('')+'</div><p id="story-mode" class="text-sm text-gray-600 mt-4" role="status">Offline story · '+(storyThemes.length-storyDeck.length)+' of '+storyThemes.length+' adventures</p><div class="mt-4 text-center"><button onclick="generateStory()" class="px-6 py-2 bg-purple-100 text-purple-700 font-bold rounded-lg">Another story</button></div>');
             enhanceStory(names,modalGeneration);
         }
     </script>
