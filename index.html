@@ -120,6 +120,7 @@
     <!-- Header -->
     <header class="bg-white shadow-sm p-3 text-center no-print z-10">
         <h1 class="app-title text-4xl text-green-600 uppercase tracking-wide">Spell the Animal Names!</h1>
+        <p class="text-sm text-gray-600 mt-1"><span id="nano-status" role="status">Offline stories · checking local AI</span> <button id="nano-enable" hidden type="button" class="ml-1 px-2 py-1 bg-green-100 text-green-800 rounded font-bold" onclick="enableNano()" title="Optionally download Chrome’s local model (large download, teacher only)">Enable local AI</button></p>
     </header>
 
     <!-- Main Landscape Container -->
@@ -321,6 +322,7 @@
                 const first = document.querySelector('input');
                 if (first && matchMedia("(min-width: 761px)").matches) first.focus();
             }, 300);
+            checkNano();
             if(location.protocol==="file:") document.getElementById("offline-download").hidden=true;
             if(location.protocol==="https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
         };
@@ -359,6 +361,77 @@
         };
         const lastFact = {};
         let lastStory = -1;
+        // Local Chrome Prompt API, optional enhancement. Never sends pupil input or makes a cloud request.
+        const nanoOptions = {expectedInputs:[{type:'text',languages:['en']}], expectedOutputs:[{type:'text',languages:['en']}]};
+        let nanoState='checking', activeNano=null, modalGeneration=0;
+        function stopNano(){ if(activeNano){activeNano.abort();activeNano=null;} }
+        function showNanoState(text,state){
+            const badge=document.getElementById('nano-status'),enable=document.getElementById('nano-enable');
+            if(badge){badge.textContent=text;badge.dataset.state=state;}
+            if(enable)enable.hidden=state!=='downloadable'&&state!=='downloading';
+        }
+        async function checkNano(){
+            if(!globalThis.LanguageModel||typeof LanguageModel.availability!=='function'){
+                nanoState='unavailable';showNanoState('Offline stories · AI unavailable','unavailable');return nanoState;
+            }
+            try{
+                nanoState=await LanguageModel.availability(nanoOptions);
+                if(nanoState==='available')showNanoState('Gemini Nano ready · local AI','available');
+                else if(nanoState==='downloadable'||nanoState==='downloading')showNanoState('Offline stories · AI optional',nanoState);
+                else showNanoState('Offline stories · AI unavailable','unavailable');
+            }catch{nanoState='unavailable';showNanoState('Offline stories · AI unavailable','unavailable');}
+            return nanoState;
+        }
+        async function enableNano(){
+            if(!globalThis.LanguageModel)return;
+            let session;
+            const button=document.getElementById('nano-enable');
+            button.disabled=true;showNanoState('Preparing local AI…','downloading');
+            try{
+                session=await LanguageModel.create({...nanoOptions,monitor(m){m.addEventListener('downloadprogress',e=>showNanoState('Local AI download '+Math.round(e.loaded*100)+'%','downloading'));}});
+            }catch{showNanoState('Offline stories · AI unavailable','unavailable');}
+            finally{try{session?.destroy()}catch{} button.disabled=false;await checkNano();}
+        }
+        function validateStory(result,names){
+            let decoded;
+            try{decoded=JSON.parse(result)}catch{return null;}
+            if(!decoded||!Array.isArray(decoded.paragraphs)||decoded.paragraphs.length!==3)return null;
+            const paragraphs=decoded.paragraphs.map(p=>typeof p==='string'?p.trim():'');
+            if(paragraphs.some(p=>!p||p.length>900||/[<>]/.test(p)))return null;
+            const full=paragraphs.join(' ');
+            if(full.length>1800||/\b(kill(?:ed|ing)?|murder|blood|dead|death|died|weapon|gun|sword|poison|hurt|injured|sex|naked|hate|stupid|idiot|hell|damn|suicide)\b/i.test(full))return null;
+            if(!names.every(n=>new RegExp('\\b'+n.toLowerCase()+'\\b','i').test(full)))return null;
+            return paragraphs;
+        }
+        function setStoryText(paragraphs,mode){
+            const host=document.getElementById('story-content'),status=document.getElementById('story-mode');
+            if(!host||!status)return;
+            host.replaceChildren(...paragraphs.map(p=>{const el=document.createElement('p');el.textContent=p;return el;}));
+            status.textContent=mode;
+        }
+        async function enhanceStory(names,request){
+            // Do not trigger a model download automatically; the offline result is shown immediately.
+            if(await checkNano()!=='available'||request!==modalGeneration)return;
+            const controller=new AbortController();activeNano=controller;
+            let timedOut=false,session,timeout;
+            const status=document.getElementById('story-mode');
+            if(status)status.textContent='Offline story · trying local Gemini Nano…';
+            try{
+                const task=(async()=>{
+                    session=await LanguageModel.create({...nanoOptions,signal:controller.signal,initialPrompts:[{role:'system',content:'Write gentle, fictional, classroom-safe stories for 5-year-old English learners. Use short simple A1-level sentences, a friendly tone and no frightening events. Do not write factual animal claims. Only write the requested JSON.'}]});
+                    if(controller.signal.aborted)throw new Error('aborted');
+                    const schema={type:'object',properties:{paragraphs:{type:'array',items:{type:'string'},minItems:3,maxItems:3}},required:['paragraphs'],additionalProperties:false};
+                    const prompt='Write exactly three short paragraphs about these make-believe animal friends: '+names.map(n=>n.toLowerCase()).join(', ')+'. Include each animal name exactly as written at least once. Give the story a calm happy ending. Return JSON with paragraphs.';
+                    return await session.prompt(prompt,{signal:controller.signal,responseConstraint:schema});
+                })();
+                const deadline=new Promise((_,reject)=>{timeout=setTimeout(()=>{timedOut=true;controller.abort();reject(new Error('timeout'));},12000);});
+                const result=await Promise.race([task,deadline]),paragraphs=validateStory(result,names);
+                if(request===modalGeneration&&!controller.signal.aborted&&paragraphs)setStoryText(paragraphs,'✨ Locally generated with Gemini Nano');
+                else if(request===modalGeneration&&status)status.textContent='Offline story · ready';
+            }catch{if(request===modalGeneration&&status)status.textContent='Offline story · ready';}
+            finally{clearTimeout(timeout);try{session?.destroy()}catch{} if(activeNano===controller)activeNano=null;}
+        }
+
         const storyThemes = [
             {place:'a bright forest',treasure:'a tiny golden bell',problem:'The bell had lost its ring.',action:'They sang a little song',end:'The bell rang again, and all their friends danced.'},
             {place:'a sunny garden',treasure:'a little paper boat',problem:'The boat was stuck by the pond.',action:'They worked together to help it float',end:'The boat sailed away, and everyone smiled.'},
@@ -386,6 +459,7 @@
             return [opening,middle,ending];
         }
         function showModal(title, content) {
+            stopNano();modalGeneration++;
             const modal=document.getElementById('magic-modal');
             document.getElementById('modal-title').textContent=title;
             document.getElementById('modal-body').innerHTML=content;
@@ -394,6 +468,7 @@
             modal.querySelector('button').focus();
         }
         function closeModal() {
+            stopNano();modalGeneration++;
             const modal=document.getElementById('magic-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -416,7 +491,8 @@
             const choices=storyThemes.map((_,i)=>i).filter(i=>i!==lastStory);
             lastStory=choices[Math.floor(Math.random()*choices.length)];
             const paragraphs=storyFor(names,lastStory);
-            showModal('✨ Magic Story','<div class="text-gray-800 space-y-4">'+paragraphs.map(p=>'<p>'+p+'</p>').join('')+'</div><p class="text-sm text-gray-600 mt-4">A make-believe story made from the animals you spelled.</p><div class="mt-4 text-center"><button onclick="generateStory()" class="px-6 py-2 bg-purple-100 text-purple-700 font-bold rounded-lg">Another story</button></div>');
+            showModal('✨ Magic Story','<div id="story-content" class="text-gray-800 space-y-4">'+paragraphs.map(p=>'<p>'+p+'</p>').join('')+'</div><p id="story-mode" class="text-sm text-gray-600 mt-4" role="status">Offline story · ready</p><div class="mt-4 text-center"><button onclick="generateStory()" class="px-6 py-2 bg-purple-100 text-purple-700 font-bold rounded-lg">Another story</button></div>');
+            enhanceStory(names,modalGeneration);
         }
     </script>
 
