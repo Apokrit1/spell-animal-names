@@ -730,16 +730,16 @@
         }
 
         const storyThemes = [
-            {place:'a bright forest',treasure:'a tiny golden bell',problem:'The bell had lost its ring.',action:'They sang a little song',end:'The bell rang again, and all their friends danced.'},
-            {place:'a sunny garden',treasure:'a little paper boat',problem:'The boat was stuck by the pond.',action:'They worked together to help it float',end:'The boat sailed away, and everyone smiled.'},
-            {place:'a quiet village',treasure:'a box full of colourful ribbons',problem:'The ribbons were all mixed up.',action:'They sorted the colours together',end:'They made a beautiful flag for the village.'},
-            {place:'a magical hill',treasure:'a tiny star',problem:'The star could not find the sky.',action:'They made a wish together',end:'The star flew home and lit up the night.'},
-            {place:'a meadow full of flowers',treasure:'a little picnic basket',problem:'The basket was empty.',action:'They shared their favourite snacks',end:'They had a happy picnic under the trees.'},
-            {place:'an imaginary island',treasure:'a painted treasure map',problem:'One corner of the map was missing.',action:'They looked for the missing piece together',end:'They found a rainbow and a lovely place to rest.'},
-            {place:'a small party',treasure:'a blue balloon',problem:'The balloon was tied in a big knot.',action:'They gently helped one another',end:'The balloon floated up and the party began.'},
-            {place:'a peaceful park',treasure:'a little red kite',problem:'The wind was too weak to fly it.',action:'They waited and played a game together',end:'A gentle wind came and the kite flew high.'},
-            {place:'a quiet beach',treasure:'a pretty shell',problem:'The shell was far from the sea.',action:'They carried it gently back to the sand',end:'A small wave came and made the shell shine.'},
-            {place:'a little library',treasure:'a book with empty pages',problem:'There was no story in the book.',action:'They drew pictures and made up a tale together',end:'The book was full of wonderful pictures, and everyone clapped.'}
+            {place:'in a bright forest',treasure:'a tiny golden bell',problem:'The bell had lost its ring.',action:'They sang a little song',end:'The bell rang again, and all their friends danced.'},
+            {place:'in a sunny garden',treasure:'a little paper boat',problem:'The boat was stuck by the pond.',action:'They worked together to help it float',end:'The boat sailed away, and everyone smiled.'},
+            {place:'in a quiet village',treasure:'a box full of colourful ribbons',problem:'The ribbons were all mixed up.',action:'They sorted the colours together',end:'They made a beautiful flag for the village.'},
+            {place:'on a magical hill',treasure:'a tiny star',problem:'The star could not find the sky.',action:'They made a wish together',end:'The star flew home and lit up the night.'},
+            {place:'in a meadow full of flowers',treasure:'a little picnic basket',problem:'The basket was empty.',action:'They shared their favourite snacks',end:'They had a happy picnic under the trees.'},
+            {place:'on an imaginary island',treasure:'a painted treasure map',problem:'One corner of the map was missing.',action:'They looked for the missing piece together',end:'They found a rainbow and a lovely place to rest.'},
+            {place:'at a small party',treasure:'a blue balloon',problem:'The balloon was tied in a big knot.',action:'They gently helped one another',end:'The balloon floated up and the party began.'},
+            {place:'in a peaceful park',treasure:'a little red kite',problem:'The wind was too weak to fly it.',action:'They waited and played a game together',end:'A gentle wind came and the kite flew high.'},
+            {place:'on a quiet beach',treasure:'a pretty shell',problem:'The shell was far from the sea.',action:'They carried it gently back to the sand',end:'A small wave came and made the shell shine.'},
+            {place:'in a little library',treasure:'a book with empty pages',problem:'There was no story in the book.',action:'They drew pictures and made up a tale together',end:'The book was full of wonderful pictures, and everyone clapped.'}
         ];
         function spellList(names) {
             const words = names.map(name => (name !== 'UNICORN' && /^[AEIOU]/.test(name) ? 'an ' : 'a ') + name.toLowerCase());
@@ -751,10 +751,10 @@
             const cut=names.length>8 ? Math.ceil(names.length/2) : names.length;
             const first=names.slice(0,cut), rest=names.slice(cut);
             const who=spellList(first), group=names.length === 1 ? 'The '+names[0].toLowerCase() : 'The friends';
-            const opening='Once upon a time, in '+themeData.place+', '+who+' found '+themeData.treasure+'.';
+            const opening='Once upon a time, '+themeData.place+', '+who+' found '+themeData.treasure+'.';
             const arrival=rest.length ? ' Soon, '+spellList(rest)+' joined them.' : '';
             const middle=arrival.trim()+(arrival?' ':'')+themeData.problem+' '+(names.length===1?themeData.action.replace(/^They /,'The '+names[0].toLowerCase()+' ').replace(/ together/g,''):themeData.action)+'.';
-            const ending=(names.length===1?'At last, ':'')+themeData.end+' '+group+' went home with a happy heart. 🌟';
+            const ending=(names.length===1?'At last, ':'')+themeData.end+' '+group+(names.length===1?' went home with a happy heart. 🌟':' went home with happy hearts. 🌟');
             return [opening,middle,ending];
         }
         function showModal(title, content) {
