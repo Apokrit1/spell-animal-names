@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Spelling Practice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap');
+        
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0fdf4; /* Light green for nature/animals */
+            height: 100vh;
+            width: 100vw;
+            margin: 0 auto;
+            overflow: hidden; /* Prevent full page scroll, handle scrolling in containers */
+        }
+
+        .app-title {
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .key-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            transition: all 0.1s;
+            user-select: none;
+            cursor: pointer;
+            height: 54px;
+        }
+
+        .key-btn:active {
+            transform: translateY(2px);
+            background-color: #dcfce7;
+            border-color: #22c55e;
+        }
+
+        .active-input {
+            border-color: #22c55e !important;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+            background-color: #f0fdf4 !important;
+        }
+
+        .success-input {
+            border-color: #16a34a !important;
+            background-color: #dcfce7 !important;
+        }
+
+        .star-pop {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            100% { transform: scale(1.2); }
+        }
+
+        .animal-row {
+            display: flex;
+            align-items: center;
+            padding: 6px 12px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+
+        /* Custom scrollbar for the worksheet grid */
+        #worksheet-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        #worksheet-grid::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #worksheet-grid::-webkit-scrollbar-thumb {
+            background-color: #86efac;
+            border-radius: 10px;
+        }
+
+        @media print {
+            .no-print { display: none; }
+            body { overflow: visible; height: auto; width: auto; background: white; }
+            #worksheet-grid { overflow-y: visible !important; display: block; }
+            .animal-row { display: inline-flex; width: 31%; margin: 1%; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="flex flex-col">
+    <!-- Header -->
+    <header class="bg-white shadow-sm p-3 text-center no-print z-10">
+        <h1 class="app-title text-4xl text-green-600 uppercase tracking-wide">Spell the Animal Names!</h1>
+    </header>
+
+    <!-- Main Landscape Container -->
+    <main class="flex flex-1 overflow-hidden">
+        
+        <!-- Left Side: Worksheet -->
+        <section class="w-[66%] p-3 overflow-hidden border-r-2 border-green-100 bg-white/50 flex flex-col h-full">
+            <!-- Added overflow-y-auto and padding for scrolling -->
+            <div id="worksheet-grid" class="grid grid-cols-2 xl:grid-cols-3 gap-3 flex-1 overflow-y-auto pr-2 pb-4">
+                <!-- 29 Animals injected here -->
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-green-200 flex gap-4 justify-center no-print shrink-0">
+                <button onclick="window.print()" class="px-6 py-2 bg-green-600 text-white rounded-lg font-bold shadow hover:bg-green-700 uppercase text-sm">🖨️ Print PDF</button>
+                <button onclick="resetAll()" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg font-bold hover:bg-gray-300 uppercase text-sm">Reset All</button>
+                <button onclick="generateStory()" class="px-6 py-2 bg-purple-600 text-white rounded-lg font-bold shadow hover:bg-purple-700 uppercase text-sm">✨ Magic Story</button>
+            </div>
+        </section>
+
+        <!-- Right Side: Touch Keyboard -->
+        <section class="w-[34%] bg-green-50 p-4 flex flex-col no-print h-full">
+            <div class="mb-4 flex justify-between items-center shrink-0">
+                <span class="text-green-800 font-bold text-sm uppercase tracking-tighter">ABC Touch Keyboard</span>
+                <span id="current-target-label" class="text-xs bg-white px-3 py-1 rounded-full text-green-600 font-bold uppercase border border-green-200">Tap a box</span>
+            </div>
+            
+            <div class="grid grid-cols-6 gap-2 shrink-0">
+                <!-- A-Z Keys -->
+                <script>
+                    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+                    alphabet.forEach(letter => {
+                        document.write(`<button class="key-btn shadow-sm" onclick="typeKey('${letter}')">${letter}</button>`);
+                    });
+                </script>
+                
+                <!-- Special Keys -->
+                <button class="key-btn col-span-2 bg-red-50 text-red-600 border-red-100 text-base" onclick="typeKey('BACKSPACE')">⌫</button>
+                <button class="key-btn col-span-2 bg-white text-base" onclick="typeKey(' ')">SPACE</button>
+                <button class="key-btn col-span-2 bg-green-600 text-white border-green-700 text-sm" onclick="typeKey('ENTER')">NEXT ↵</button>
+            </div>
+            
+            <div class="mt-auto text-center pt-4 opacity-50 flex justify-center gap-4 text-4xl shrink-0">
+                🐉 🦄 🦅
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const animals = [
+            // Pets
+            { name: 'CAT', icon: '🐱' },
+            { name: 'DOG', icon: '🐶' },
+            { name: 'FISH', icon: '🐠' },
+            { name: 'RABBIT', icon: '🐰' },
+            { name: 'BIRD', icon: '🐦' },
+            { name: 'TURTLE', icon: '🐢' },
+            { name: 'MOUSE', icon: '🐭' },
+            // Jungle/Wild
+            { name: 'LION', icon: '🦁' },
+            { name: 'TIGER', icon: '🐯' },
+            { name: 'MONKEY', icon: '🐵' },
+            { name: 'ZEBRA', icon: '🦓' },
+            { name: 'GIRAFFE', icon: '🦒' },
+            { name: 'ELEPHANT', icon: '🐘' },
+            { name: 'SNAKE', icon: '🐍' },
+            { name: 'PANDA', icon: '🐼' },
+            // Forest
+            { name: 'BEAR', icon: '🐻' },
+            { name: 'FOX', icon: '🦊' },
+            { name: 'WOLF', icon: '🐺' },
+            { name: 'DEER', icon: '🦌' },
+            { name: 'OWL', icon: '🦉' },
+            { name: 'FROG', icon: '🐸' },
+            { name: 'BEE', icon: '🐝' },
+            { name: 'SQUIRREL', icon: '🐿️' },
+            { name: 'BAT', icon: '🦇' },
+            { name: 'DUCK', icon: '🦆' },
+            { name: 'PIG', icon: '🐷' },
+            // Magical & Special Birds
+            { name: 'DRAGON', icon: '🐉' },
+            { name: 'UNICORN', icon: '🦄' },
+            { name: 'CONDOR', icon: '🦅' }
+        ];
+
+        let activeInput = null;
+
+        function renderWorksheet() {
+            const grid = document.getElementById('worksheet-grid');
+            grid.innerHTML = animals.map((animal, index) => `
+                <div class="animal-row group transition-all duration-300 shadow-sm hover:shadow-md">
+                    <span class="text-3xl mr-3">${animal.icon}</span>
+                    <!-- Increased font size to text-lg and width to w-24 to accommodate longer words -->
+                    <span class="text-lg font-bold text-gray-800 w-24 uppercase tracking-tighter leading-tight truncate" title="${animal.name}">${animal.name}</span>
+                    <div class="relative flex-1">
+                        <div class="flex gap-1 h-full">
+                            <input type="text" 
+                                   id="input-${index}"
+                                   data-answer="${animal.name}"
+                                   class="w-full p-2 rounded-lg border-2 border-gray-200 text-xl font-bold text-gray-700 bg-gray-50 focus:outline-none uppercase" 
+                                   placeholder="..."
+                                   oninput="validateInput(this)"
+                                   onfocus="setActiveInput(this)">
+                            <button id="fact-btn-${index}" onclick="getFunFact('${animal.name}')" class="hidden items-center justify-center bg-purple-100 text-purple-700 px-2 rounded-lg border-2 border-purple-200 hover:bg-purple-200 text-xs font-bold transition-all shrink-0 z-10" title="Get a fun fact!">✨ Fact</button>
+                        </div>
+                        <span id="feedback-${index}" class="absolute -right-2 -top-2 text-2xl opacity-0 transition-opacity pointer-events-none z-20">🌟</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function validateInput(el) {
+            const answer = el.getAttribute('data-answer');
+            const feedbackId = el.id.replace('input-', 'feedback-');
+            const factBtnId = el.id.replace('input-', 'fact-btn-');
+            const feedback = document.getElementById(feedbackId);
+            const factBtn = document.getElementById(factBtnId);
+            const parent = el.closest('.animal-row');
+            
+            if (el.value.toUpperCase() === answer) {
+                el.classList.add('success-input');
+                parent.style.borderColor = '#22c55e';
+                if (feedback) {
+                    feedback.classList.remove('opacity-0');
+                    feedback.classList.add('star-pop');
+                }
+                if (factBtn) {
+                    factBtn.classList.remove('hidden');
+                    factBtn.classList.add('flex');
+                }
+            } else {
+                el.classList.remove('success-input');
+                parent.style.borderColor = '#e2e8f0';
+                if (feedback) {
+                    feedback.classList.add('opacity-0');
+                    feedback.classList.remove('star-pop');
+                }
+                if (factBtn) {
+                    factBtn.classList.add('hidden');
+                    factBtn.classList.remove('flex');
+                }
+            }
+        }
+
+        function setActiveInput(el) {
+            if (activeInput) activeInput.classList.remove('active-input');
+            activeInput = el;
+            activeInput.classList.add('active-input');
+            document.getElementById('current-target-label').innerText = "Typing now...";
+            
+            // Ensure the active input is scrolled into view smoothly
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function typeKey(key) {
+            if (!activeInput) {
+                const first = document.querySelector('input');
+                if (first) first.focus();
+                else return;
+            }
+
+            const text = activeInput.value;
+
+            if (key === 'BACKSPACE') {
+                activeInput.value = text.slice(0, -1);
+            } else if (key === 'ENTER') {
+                moveToNextInput();
+            } else {
+                activeInput.value = text + key;
+            }
+            
+            validateInput(activeInput);
+            activeInput.focus();
+        }
+
+        function moveToNextInput() {
+            const inputs = Array.from(document.querySelectorAll('input'));
+            const currentIndex = inputs.indexOf(activeInput);
+            if (currentIndex < inputs.length - 1) {
+                inputs[currentIndex + 1].focus();
+            }
+        }
+
+        function resetAll() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(i => {
+                i.value = '';
+                validateInput(i);
+            });
+            if (inputs[0]) inputs[0].focus();
+            
+            // Scroll back to top
+            document.getElementById('worksheet-grid').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = () => {
+            renderWorksheet();
+            setTimeout(() => {
+                const first = document.querySelector('input');
+                if (first) first.focus();
+            }, 300);
+        };
+
+        // --- GEMINI API INTEGRATION & MODAL ---
+        const apiKey = "";
+        
+        async function callGemini(prompt, systemInstruction) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            let retries = 5;
+            let delay = 1000;
+            
+            while (retries > 0) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) throw new Error('API Error');
+                    
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
+                } catch (error) {
+                    retries--;
+                    if (retries === 0) return "Oops! The magic API is a bit sleepy right now. Try again later! 💤";
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        function showModal(title, content) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerHTML = content;
+            document.getElementById('magic-modal').classList.remove('hidden');
+            document.getElementById('magic-modal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('magic-modal').classList.add('hidden');
+            document.getElementById('magic-modal').classList.remove('flex');
+        }
+
+        async function getFunFact(animalName) {
+            showModal(`✨ Fun Fact: ${animalName}`, `
+                <div class="flex flex-col items-center justify-center p-4">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mb-4"></div>
+                    <p class="text-gray-600">Thinking of a fun fact...</p>
+                </div>
+            `);
+            
+            const prompt = `Tell me one very short, fun, and easy-to-understand fact for a 5-year-old child about a ${animalName}. Just the fact, no intro.`;
+            const system = "You are a friendly, enthusiastic teacher for young children. Keep it to 1-2 simple sentences and include an emoji.";
+            
+            const response = await callGemini(prompt, system);
+            document.getElementById('modal-body').innerHTML = `<p class="text-lg text-gray-800 text-center">${response}</p>`;
+        }
+
+        async function generateStory() {
+            const inputs = document.querySelectorAll('.success-input');
+            const spelledAnimals = Array.from(inputs).map(input => input.getAttribute('data-answer'));
+            
+            if (spelledAnimals.length === 0) {
+                showModal("✨ Magic Story", "<p class='text-center text-gray-700'>You need to spell some animals correctly first before we can write a story about them!</p>");
+                return;
+            }
+
+            showModal("✨ Magic Story", `
+                <div class="flex flex-col items-center justify-center p-4">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mb-4"></div>
+                    <p class="text-gray-600">Writing a magical story featuring: ${spelledAnimals.join(', ')}...</p>
+                </div>
+            `);
+
+            const prompt = `Write a short, engaging, 3-paragraph bedtime story for a 5-year-old child. The story MUST feature these animals as characters: ${spelledAnimals.join(', ')}. Format the story with HTML paragraph tags (<p>).`;
+            const system = "You are a friendly, creative storyteller for young children. Use simple words, an encouraging tone, and include emojis.";
+            
+            const response = await callGemini(prompt, system);
+            document.getElementById('modal-body').innerHTML = `<div class="text-gray-800 space-y-4">${response}</div>`;
+        }
+    </script>
+
+    <!-- Magic Modal -->
+    <div id="magic-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-purple-100 p-4 border-b border-purple-200 flex justify-between items-center">
+                <h3 id="modal-title" class="text-xl font-bold text-purple-800 font-['Fredoka_One',_cursive]">✨ Magic ✨</h3>
+                <button onclick="closeModal()" class="text-purple-500 hover:text-purple-800 text-3xl font-bold leading-none">&times;</button>
+            </div>
+            <div id="modal-body" class="p-6 overflow-y-auto flex-1 font-medium text-lg">
+                <!-- Content injected here -->
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 text-center">
+                <button onclick="closeModal()" class="px-6 py-2 bg-purple-600 text-white rounded-lg font-bold shadow hover:bg-purple-700 uppercase text-sm">Awesome!</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
